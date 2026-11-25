@@ -1,0 +1,3 @@
+## UART0 控制台 (USB 口为协处理器桥), 不需要 tinyusb
+dependencies:
+  {}

@@ -1,0 +1,7 @@
+{
+  "base_url": "https://api.openai.com/v1",
+  "api_key": "在这里填你的 KEY",
+  "asr_model": "whisper-1",
+  "chat_model": "gpt-4o-mini",
+  "system_prompt": "你是 AlphaPi One S 上的语音助手小智。回答口语化、简洁, 不超过 120 字, 不用 markdown。"
+}

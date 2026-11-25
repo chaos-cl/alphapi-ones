@@ -1,0 +1,19 @@
+# AlphaPi One S / ESP32-S2
+CONFIG_IDF_TARGET="esp32s2"
+
+# 控制台走 UART0 (GPIO43/44): 板载 USB 口是协处理器 MCU 的 USB-UART 桥,
+# 桥的 UART 侧固定 460800 (出厂 uart_mcu 同款); ROM 下载模式能自动波特率,
+# 普通控制台不行, 所以这里必须 460800
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=460800
+
+# 板载 8MB flash
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+# 单 app 分区表即可 (出厂镜像整体备份在手, 不做 OTA)
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
+
+# 动画循环用 finer tick
+CONFIG_FREERTOS_HZ=1000
+
+# 降低启动日志噪声
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

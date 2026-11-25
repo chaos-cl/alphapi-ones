@@ -1,0 +1,66 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# ESP-IDF 框架本体 (v5.4.2, 可按 README 重建)
+/esp-idf/
+
+# ESP-IDF 工程构建产物
+idf-mario/build/
+idf-mario/sdkconfig
+idf-mario/sdkconfig.old
+idf-mario/managed_components/
+idf-mario/dependencies.lock
+idf-mario/assets/preview_*.png
+
+# 大体积二进制备份 (按需自行保留)
+firmware/*.bin
+
+# API key 所在, 不要提交
+assistant/config.json
+
+# macOS
+.DS_Store
+
+# ===== 版权/隐私内容, 严禁上传 =====
+# 原厂音频/字库/图片素材 (核桃编程版权)
+board_fs/
+
+# Tamagotchi P1 ROM 数据 (万代版权, 模拟器法律红线)
+idf-gotchi/main/rom_12bit.h
+idf-gotchi/main/bitmaps.h
+
+# 出厂恢复脚本 (含 8MB 固件路径引用, 固件本体已被上面规则排除, 脚本保留)
+# tools/restore_factory.py
+
+# 拆机照片/音频探针产物 (含设备细节)
+audio_probe/
+
+# LifeS2 / WiFiMeter 构建产物
+idf-life/build/
+idf-life/sdkconfig
+idf-life/sdkconfig.old
+idf-wifimeter/build/
+idf-wifimeter/sdkconfig
+idf-wifimeter/sdkconfig.old
+idf-gotchi/build/
+idf-gotchi/sdkconfig
+idf-gotchi/sdkconfig.old
+
+# TamaLib 与外部仓库克隆 (GPL, 可按 README 重新克隆)
+vendor/
+
+# mpremote 卡死残留 / 临时
+*.log
+
+# ===== 组件管理器与依赖锁 (idf.py 自动重取) =====
+idf-gotchi/managed_components/
+idf-gotchi/dependencies.lock
+
+# ===== GotchiS2 sdkconfig (构建生成) =====
+idf-gotchi/sdkconfig
+idf-gotchi/sdkconfig.old
+
+# ===== 字模数据 (板上冻结固件 dump, 版权敏感) =====
+assistant/ascii_table.bin

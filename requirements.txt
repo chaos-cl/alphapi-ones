@@ -1,0 +1,5 @@
+# AlphaPi One S 开发环境依赖 (host 端, macOS / Python 3.10+)
+mpremote>=1.22        # MicroPython 官方远程工具: exec / run / fs
+esptool>=5.0          # 乐鑫烧录工具: 备份 / 恢复 / 刷固件
+rshell>=0.0.31        # 备用文件管理 shell
+pyserial>=3.5         # 串口底层库 (自定义脚本用)
