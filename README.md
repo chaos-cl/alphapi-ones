@@ -20,7 +20,9 @@ alphapi/
 ├── Makefile             常用命令快捷方式 (make run / repl / tree / push)
 ├── requirements.txt     host 端依赖 (mpremote / esptool / rshell / pyserial)
 ├── .venv/               Python 虚拟环境（已装好依赖）
-├── docs/API.md          板载 API 速查（hal / 教学 API / protocol / 已知坑）
+├── docs/
+│   ├── API.md           板载 API 速查（hal / 教学 API / protocol / 已知坑）
+│   └── PORTING-LUMEN.md LUMEN 移植笔记（1bpp→RGB565 / 中文点阵 / 配网 / 烧录链路 / 踩坑表）
 ├── examples/
 │   ├── hello_alpha.py   环境自检：固件信息 + 按键 + 加速度计（跑通 = 环境就绪）
 │   └── screen_demo.py   TFT 屏中文显示（官方教学 API）
