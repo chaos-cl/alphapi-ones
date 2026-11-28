@@ -31,10 +31,33 @@ $ErrorActionPreference = "Stop"
 function Say([string]$msg) { [Console]::WriteLine($msg) }
 
 $root = Split-Path -Parent $PSScriptRoot
-. (Join-Path $root "tools\env.ps1")
 
-$proj = Join-Path $root $Project
-if (-not (Test-Path $proj)) { throw "project not found: $proj" }
+# env.ps1 lives in the outer workspace's tools\ folder, not inside this repo.
+# Walk up until we find it; if it is missing, fall back to IDF defaults so the
+# script still works from a plain checkout.
+$envScript = $null
+for ($d = $PSScriptRoot; $d; $d = Split-Path -Parent $d) {
+    $cand = Join-Path $d "tools\env.ps1"
+    if (Test-Path $cand) { $envScript = $cand; break }
+    if (-not (Split-Path -Parent $d)) { break }
+}
+if ($envScript) {
+    . $envScript
+} else {
+    if (-not $env:IDF_PATH) {
+        $env:IDF_PATH = "C:\Espressif\frameworks\esp-idf-v5.5.6"
+    }
+    if (-not $env:IDF_TOOLS_PATH) {
+        $env:IDF_TOOLS_PATH = Join-Path $env:USERPROFILE ".espressif"
+    }
+    Say "note: tools\env.ps1 not found - using IDF_PATH=$env:IDF_PATH"
+}
+
+$proj = $root
+if (-not (Test-Path (Join-Path $proj "CMakeLists.txt"))) {
+    $proj = Join-Path $root $Project
+}
+if (-not (Test-Path (Join-Path $proj "CMakeLists.txt"))) { throw "project not found: $proj" }
 
 $ports = [System.IO.Ports.SerialPort]::GetPortNames()
 if ($ports -notcontains $Port) {
