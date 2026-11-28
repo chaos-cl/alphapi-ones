@@ -29,11 +29,20 @@ alphapi/
 │                        字库 HZK16+gb2312、提示音 *.dat、图标 BMP、教学模块 *.mpy）
 ├── firmware/            alphapi_ones_factory_backup.bin（出厂固件 8MB 整片备份）
 ├── esp-idf/             ESP-IDF v5.4.2 框架（git 浅克隆, esp32s2 工具链已装）
-└── idf-mario/           ESP-IDF 跳动马里奥 demo（C 语言裸机, 已烧录验证）
-    ├── main/main.c      ST7789 裸 SPI 驱动 + 帧缓冲 + 跳跃物理 + 下载模式钩子
-    ├── main/mario_assets.h  SMB 素材 RGB565 数组（tools/gen_assets.py 生成）
-    ├── assets/          素材原文件（github.com/reruns/mario 的 SMB 精灵图）
-    └── tools/flash_mario.py  一键烧录（借 REPL 进下载模式 → 烧录 → 复位）
+├── idf-mario/           ESP-IDF 跳动马里奥 demo（C 语言裸机, 已烧录验证）
+│   ├── main/main.c      ST7789 裸 SPI 驱动 + 帧缓冲 + 跳跃物理 + 下载模式钩子
+│   ├── main/mario_assets.h  SMB 素材 RGB565 数组（tools/gen_assets.py 生成）
+│   ├── assets/          素材原文件（github.com/reruns/mario 的 SMB 精灵图）
+│   └── tools/flash_mario.py  一键烧录（借 REPL 进下载模式 → 烧录 → 复位）
+├── idf-life/            LifeS2 生命游戏（Conway, 年龄着色 / 4 档速度 / 预置图案）
+├── idf-wifimeter/       WiFiMeter 信号计（AP 列表 / 实时曲线 / 信道图）
+├── idf-gotchi/          GotchiS2 电子宠物机（TamaLib 移植, 需自备 ROM）
+├── idf-lumen/           LUMEN 多页面 UI 框架移植（当前主力固件）
+│   ├── main/apps/       页面: 主页 / 时钟 / 天气 / 音乐 / 监控 / 传感器 / 设置 / 关于
+│   ├── components/      lumen(框架) st7789(屏) sc7a20(加速度计) netmgr(配网) weather
+│   ├── sim/             主机预览器: 同一套源码编到 PC 出图, 改 UI 不用烧板
+│   ├── tools/           gen_cjk_font.py(点阵字库) flash.ps1(分块烧写+校验)
+│   └── README.md        移植笔记: 1bpp→RGB565、中文点阵、配网、预览器 (另有 docs/PORTING-LUMEN.md)
 ├── vendor/eggfly-AlphaPi/   社区逆向仓库克隆（老版 AlphaPi：GPIO 分析、
 │                        v1.0.3 官方 rootfs、示例、flash 镜像、mpy 反汇编）
 ```
@@ -56,7 +65,8 @@ make preview              # 在 Mac 上渲染板子屏幕内容 (PNG, 免拍照�
 
 | 固件 | 工程 | 状态 |
 |---|---|---|
-| **天气站 + 语音播报**（当前） | `assistant/weather_app.py` | ✅ 扫码配网/定位/7天预报/A键语音 |
+| **LUMEN 多页面 UI**（当前主力） | `idf-lumen/`（C, LUMEN 框架移植） | ✅ 8 页 UI/中文点阵/天气站/传感器/手机配网 |
+| **天气站 + 语音播报** | `assistant/weather_app.py` | ✅ 扫码配网/定位/7天预报/A键语音 |
 | **GotchiS2 电子宠物机** | `idf-gotchi/`（C, TamaLib 移植） | ✅ 可玩, 无存档持久化 |
 | **LifeS2 生命游戏** | `idf-life/`（C, Conway） | ✅ 年龄着色/4档速度/预置图案 |
 | **WiFiMeter 信号计** | `idf-wifimeter/`（C, 零配置扫描） | ✅ AP列表/实时曲线/信道图 |
@@ -87,6 +97,36 @@ C 固件 = idf.py build + 按住 A 拔插 + flash 脚本（各工程目录内有
 > - **刷任何自定义固件前务必保留 `firmware/alphapi_ones_factory_backup.bin`**，
 >   这是本机板子的出厂镜像，刷砖后是唯一恢复手段。
 > - 官方脚本有防呆：删除 `testok` 文件会导致 boot.py 抛异常拒绝启动。
+
+## LUMEN 多页面 UI（`idf-lumen/`）
+
+把 [LUMEN](https://github.com/Xulijun180/LUMEN)（为 128×64 单色 OLED 写的界面框架）
+搬到这块 160×128 彩屏上，并把画布开到整屏：框架照旧渲染 **1bpp 帧缓冲**，刷屏时
+按主题映射成 RGB565 双色（默认蒂凡尼蓝 `#0ABAB5` / 近黑 `#070B0F`）。
+
+| 能力 | 说明 |
+| --- | --- |
+| 页面 | 启动动画 / 主页 / 时钟 / 天气 / 音乐 / 监控 / 传感器 / 设置 / 关于 |
+| 中文 | GB2312 点阵 HZK16（默认）与 HZK12（紧凑），运行时切换并存 NVS |
+| 天气站 | SoftAP 手机网页配网 → IP 定位 → Open-Meteo（当前 + 24h + 7 天） |
+| 传感器 | 板载 SC7A20：水平仪 / 三轴读数 / 姿态角，三种视图 |
+| 主机预览器 | `sim/` 把同一套源码编到 PC 出图，改 UI 不用烧板 |
+
+<img src="idf-lumen/assets/weather-now.png" width="300" alt="天气页">
+<img src="idf-lumen/assets/home.png" width="300" alt="主页">
+<img src="idf-lumen/assets/sensor-level.png" width="300" alt="传感器">
+
+```bash
+cd idf-lumen && idf.py build        # 固件 1.5MB / 分区 3MB
+# 按住 K1 插 USB 进下载模式，然后：
+.\tools\flash.ps1 -Port COM6        # 分块烧写 + 回读校验
+```
+
+移植细节（1bpp→RGB565、RGB565 字节序的坑、字库、配网、预览器、烧录链路）见
+**[docs/PORTING-LUMEN.md](docs/PORTING-LUMEN.md)**，日常用法见 `idf-lumen/README.md`。
+
+已知限制：主控与协处理器（CH571F）之间的 UART 始终没打通，所以**音频 / 录音 / 红外
+不可用**；探测过程与结论记在移植笔记第 8 节，相关诊断代码已从固件移除。
 
 ## ESP-IDF / 裸机开发（C 语言）
 

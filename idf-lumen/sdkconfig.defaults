@@ -1,0 +1,26 @@
+# 目标芯片：AlphaPi One S = ESP32-S2
+CONFIG_IDF_TARGET="esp32s2"
+
+# 控制台走 UART0 (GPIO43/44)，波特率保持 IDF 默认 115200。
+# 试过改成 460800 想和协处理器同速，但在这块板的 USB 桥上读串口始终是 0 字节，
+# 日志这条路本来就不通，没必要为它多担一个变量。
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# 板载 8MB Flash
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+
+# UI 动画性能：-O2
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# 1kHz tick，动画/按键时序更细腻
+CONFIG_FREERTOS_HZ=1000
+
+# LUMEN + u8g2 需要较大主任务栈
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# WiFi/TLS + 双中文字库后 app 超过 1.5MB，改用自定义 3MB 分区
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

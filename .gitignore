@@ -64,3 +64,11 @@ idf-gotchi/sdkconfig.old
 
 # ===== 字模数据 (板上冻结固件 dump, 版权敏感) =====
 assistant/ascii_table.bin
+
+# ===== LUMEN 工程 (idf-lumen) 构建产物 =====
+idf-lumen/build/
+idf-lumen/sdkconfig
+idf-lumen/sdkconfig.old
+idf-lumen/managed_components/
+idf-lumen/dependencies.lock
+idf-lumen/sim/build/
