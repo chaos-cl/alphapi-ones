@@ -326,8 +326,9 @@ esptool 里 `write_mem 0x3F408128 0x0` 清一下即可。
 | 网络 | 输对密码仍提示"密码错" | 四处 WiFi 层缺陷叠加（见下） | 逐条修 |
 | 网络 | 提示"没找到这个网络" | **`url_decode()` 不在 `&` 处停**，SSID 被吃成 `MyHome-2.4G&pass=...` | 加 `&` 截断 + NVS 脏数据检测 |
 | 烧录 | 每块都校验通过但跑的是旧镜像 | 脚本在 build 写完 bin 之前读了文件 | 回读整区逐字节比对 |
-| 烧录 | 黑屏 + 按键全无响应 | 芯片停在 ROM 下载模式（DTR/RTS 不通） | 拔插 USB |
+| 烧录 | 黑屏 + 按键全无响应 | 芯片停在 ROM 下载模式（DTR/RTS 不通，`--after hard_reset` 无效） | 拔插 USB；或清 `RTC_CNTL_OPTION1` 后复位 |
 | 烧录 | esptool 打开端口就把 S2 按进下载模式 | 桥的 DTR/RTS 行为异常 | `--after no_reset` + 拔插 |
+| 诊断 | 「出脚 0 / 全静」 | 自检代码自己摘掉了 UART 的 pad 路由（见第 8 节） | `gpio_ll_input_enable()`，别碰输出使能 |
 
 配网那四处的细节（都是真隐患，只是不是最终病因）：
 
